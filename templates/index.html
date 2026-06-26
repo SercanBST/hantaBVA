@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hanta Virüsü Tam Kapsamlı Tahmin Sistemi</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .container { background-color: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 400px; text-align: center; }
+        h2 { color: #2c3e50; margin-bottom: 5px; font-size: 22px; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #7f8c8d; font-weight: bold; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #bdc3c7; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        button { width: 100%; background-color: #27ae60; color: white; border: none; padding: 12px; border-radius: 6px; font-size: 16px; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+        button:hover { background-color: #219150; }
+        #result { margin-top: 20px; padding: 12px; border-radius: 6px; display: none; font-weight: bold; font-size: 16px; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🦠 Hanta Virüsü Karar Destek Sistemi</h2>
+    <p style="color: #95a5a6; font-size: 13px; margin-bottom: 20px;">Veri Setindeki Tüm Parametrelerle Makine Öğrenmesi</p>
+    
+    <div class="form-group">
+        <label>Hastanın Yaşı (12 - 78):</label>
+        <input type="number" id="age" value="45">
+    </div>
+    
+    <div class="form-group">
+        <label>Vücut Sıcaklığı (°C):</label>
+        <input type="number" id="temp" value="39.0" step="0.1">
+    </div>
+
+    <div class="form-group">
+        <label>İyileşme Süresi (Gün - Ortalama: 26):</label>
+        <input type="number" id="recovery" value="26">
+    </div>
+
+    <div class="form-group">
+        <label>Bölge Nüfus Yoğunluğu (Kişi/km²):</label>
+        <input type="number" id="pop_density" value="4900">
+    </div>
+
+    <div class="form-group">
+        <label>Hava Kalitesi İndeksi (AQI):</label>
+        <input type="number" id="aqi" value="160">
+    </div>
+    
+    <button onclick="tahminEt()">Karantina Süresini Hesapla</button>
+    
+    <div id="result"></div>
+</div>
+
+<script>
+async function tahminEt() {
+    const data = {
+        age: document.getElementById('age').value,
+        temp: document.getElementById('temp').value,
+        recovery: document.getElementById('recovery').value,
+        pop_density: document.getElementById('pop_density').value,
+        aqi: document.getElementById('aqi').value
+    };
+
+    const response = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+    
+    const result = await response.json();
+    
+    const sonucKutusu = document.getElementById('result');
+    sonucKutusu.style.display = "block";
+    sonucKutusu.innerHTML = "🎯 Tahmini Karantina Süresi: " + result.prediction + " Gün";
+}
+</script>
+
+</body>
+</html>
